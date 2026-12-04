@@ -1,0 +1,95 @@
+"""학생 성적 예측 CLI 앱.
+
+먼저 `python student_model.py`로 student_model.joblib을 만든 뒤 실행:
+    python student_app.py
+"""
+import sys
+
+import joblib
+import pandas as pd
+
+MODEL_PATH = "student_model.joblib"
+
+
+def load_artifact():
+    try:
+        return joblib.load(MODEL_PATH)
+    except FileNotFoundError:
+        print(f"{MODEL_PATH} 파일이 없습니다. 먼저 `python student_model.py`를 실행하세요.")
+        sys.exit(1)
+
+
+ART = load_artifact()
+MODEL, FEATURES, INFO, DEFAULTS = ART["model"], ART["features"], ART["feature_info"], ART["defaults"]
+MAE = ART["metrics"]["mae"]
+
+
+def predict(values):
+    """입력 딕셔너리 -> 예상 최종 점수 (0~20으로 보정)"""
+    row = pd.DataFrame([values])[FEATURES]
+    return float(min(20, max(0, MODEL.predict(row)[0])))
+
+
+def ask(name):
+    """항목 하나를 입력받는다. 엔터를 치면 기본값."""
+    info, default = INFO[name], DEFAULTS[name]
+    while True:
+        if info["kind"] == "num":
+            raw = input(f"  {info['label']} [{info['lo']}~{info['hi']}, 기본 {default}]: ").strip()
+            if raw == "":
+                return default
+            try:
+                v = int(raw)
+            except ValueError:
+                print("  숫자(정수)로 입력해주세요.")
+                continue
+            if info["lo"] <= v <= info["hi"]:
+                return v
+            print("  범위를 확인해주세요.")
+        else:
+            raw = input(f"  {info['label']} {info['choices']}, 기본 {default}: ").strip().lower()
+            if raw == "":
+                return default
+            if raw in info["choices"]:
+                return raw
+            print("  선택지 중에서 입력해주세요.")
+
+
+def collect():
+    print("학생 정보를 입력하세요. (엔터 = 기본값)")
+    return {name: ask(name) for name in FEATURES}
+
+
+def feature_1():
+    """기능 1: 예상 최종 점수 계산"""
+    score = predict(collect())
+    print(f"\n▶ 예상 최종 점수: {score:.1f} / 20 ({score / 20:.0%})")
+    print(f"  (모델의 평균 오차는 약 ±{MAE:.1f}점입니다)")
+
+
+MENU = """
+===== 학생 성적 예측 서비스 =====
+1. 예상 최종 점수 계산
+2. 목표 점수 달성 가능성 판단
+3. 공부시간·결석 변경 시 점수 비교
+0. 종료
+"""
+
+
+def main():
+    actions = {"1": feature_1}
+    print(f"[모델: {ART['name']}, 테스트 R² = {ART['metrics']['r2']:.3f}]")
+    while True:
+        print(MENU)
+        choice = input("메뉴 선택: ").strip()
+        if choice == "0":
+            print("종료합니다.")
+            break
+        if choice in actions:
+            actions[choice]()
+        else:
+            print("0~3 중에서 선택해주세요.")
+
+
+if __name__ == "__main__":
+    main()
