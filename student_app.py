@@ -66,7 +66,26 @@ def feature_1():
     print(f"\n▶ 예상 최종 점수: {score:.1f} / 20 ({score / 20:.0%})")
     print(f"  (모델의 평균 오차는 약 ±{MAE:.1f}점입니다)")
 
-
+def feature_2():
+    """기능 2: 목표 점수 달성 가능성 판단"""
+    values = collect()
+    while True:
+        try:
+            target = float(input("목표 점수 (0~20): "))
+            if 0 <= target <= 20:
+                break
+        except ValueError:
+            pass
+        print("  0~20 사이 숫자를 입력해주세요.")
+    score = predict(values)
+    gap = target - score
+    print(f"\n▶ 예상 {score:.1f}점 / 목표 {target:.1f}점 (차이 {gap:+.1f})")
+    if gap <= 0:
+        print("  현재 상태로 목표 달성이 가능해 보입니다.")
+    elif gap <= MAE:
+        print("  평균 오차 범위 안이라 조금만 노력하면 달성 가능성이 있습니다.")
+    else:
+        print(f"  평균 오차(±{MAE:.1f}점)보다 격차가 커서 상당한 변화가 필요합니다.")
 MENU = """
 ===== 학생 성적 예측 서비스 =====
 1. 예상 최종 점수 계산
@@ -77,7 +96,7 @@ MENU = """
 
 
 def main():
-    actions = {"1": feature_1}
+    actions = {"1": feature_1,"2": feature_2}
     print(f"[모델: {ART['name']}, 테스트 R² = {ART['metrics']['r2']:.3f}]")
     while True:
         print(MENU)
