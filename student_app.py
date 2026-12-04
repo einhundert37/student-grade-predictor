@@ -86,6 +86,31 @@ def feature_2():
         print("  평균 오차 범위 안이라 조금만 노력하면 달성 가능성이 있습니다.")
     else:
         print(f"  평균 오차(±{MAE:.1f}점)보다 격차가 커서 상당한 변화가 필요합니다.")
+def feature_3():
+    """기능 3: 공부시간·결석 변경 시 점수 비교"""
+    values = collect()
+    before = predict(values)
+    print("\n변경할 값을 입력하세요. (엔터 = 현재 값 유지)")
+    new_values = dict(values)
+    for name in ("studytime", "absences"):
+        new_values[name] = ask_with_default(name, values[name])
+    after = predict(new_values)
+    print(f"\n▶ 변경 전 {before:.1f}점 → 변경 후 {after:.1f}점 ({after - before:+.1f})")
+    print("\n  [공부시간 구간별 예상 점수]")
+    for s in range(INFO["studytime"]["lo"], INFO["studytime"]["hi"] + 1):
+        print(f"   studytime={s}: {predict({**new_values, 'studytime': s}):.1f}점")
+    print("  ※ 데이터에서 학습한 상관관계이며, 실제 인과효과를 보장하지는 않습니다.")
+
+
+def ask_with_default(name, current):
+    old = DEFAULTS[name]
+    DEFAULTS[name] = current
+    try:
+        return ask(name)
+    finally:
+        DEFAULTS[name] = old
+
+
 MENU = """
 ===== 학생 성적 예측 서비스 =====
 1. 예상 최종 점수 계산
@@ -96,7 +121,7 @@ MENU = """
 
 
 def main():
-    actions = {"1": feature_1,"2": feature_2}
+    actions = {"1": feature_1,"2": feature_2,"3": feature_3}
     print(f"[모델: {ART['name']}, 테스트 R² = {ART['metrics']['r2']:.3f}]")
     while True:
         print(MENU)
