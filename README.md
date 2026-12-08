@@ -17,4 +17,4 @@ python student_app.py        # 저장된 모델을 불러와 서비스 실행
 
 ## 출처
 - 데이터: P. Cortez and A. Silva, "Using Data Mining to Predict Secondary School Student Performance", 2008 (UCI Machine Learning Repository)
-- 코드: GitHub Copilot로 생성·수정 (참고 예제: 강의 예제 코드 github.com/cgsong0730/ds_and_ai)
+- 코드: AI 어시스턴트(Claude)의 도움으로 초안을 작성하고, GitHub Copilot로 생성·수정 (참고 예제: 강의 예제 코드 github.com/cgsong0730/ds_and_ai)
